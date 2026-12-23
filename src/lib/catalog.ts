@@ -5,7 +5,7 @@ import { prisma } from './prisma';
 import { getCurrentEventsForDisplay } from './annualEvents';
 
 export function getProducts() {
-  return prisma.product.findMany({ where: { isPublished: true }, orderBy: { createdAt: 'asc' } });
+  return prisma.product.findMany({ where: { isPublished: true }, orderBy: { createdAt: 'desc' } });
 }
 
 export function getProductById(id: string) {
