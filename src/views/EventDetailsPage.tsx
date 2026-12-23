@@ -176,20 +176,6 @@ export default function EventDetailsPage({ event }: Props) {
               <div className="flex flex-wrap gap-6 mb-10 pb-10 border-b border-border/60">
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 rounded-2xl bg-surface/80 border border-border flex items-center justify-center text-primary">
-                    <Calendar className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-text-muted uppercase font-bold">Date</p>
-                    <p className="text-sm font-bold">
-                      {event.startsAt
-                        ? formatEventDateTime(event.startsAt, event.timeZone || 'Africa/Lagos')
-                        : event.date}
-                    </p>
-                    {event.isAnnual && <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-primary">Annual event</p>}
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-2xl bg-surface/80 border border-border flex items-center justify-center text-primary">
                     <Clock className="h-6 w-6" />
                   </div>
                   <div>
@@ -217,6 +203,16 @@ export default function EventDetailsPage({ event }: Props) {
                 <p className="text-text-secondary leading-relaxed text-base">
                   {event.description} Experience stage competitions, esports battles, voice acting
                   panels, cosplay showcases, and exclusive pop-culture merchandise booths in Enugu.
+                </p>
+                <p className="flex items-start gap-2 text-sm font-semibold text-text-secondary">
+                  <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span>
+                    {event.startsAt
+                      ? formatEventDateTime(event.startsAt, event.timeZone || 'Africa/Lagos', true)
+                      : event.date
+                        ? `${event.date} · Exact date and time to be confirmed`
+                        : 'Exact date to be confirmed'}
+                  </span>
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
                   <div className="flex items-center gap-3 bg-surface/80 p-4 rounded-2xl border border-border/60">
