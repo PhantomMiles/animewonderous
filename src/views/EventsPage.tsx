@@ -46,6 +46,40 @@ function formatEventDate(event: EventRecord) {
   }).format(new Date(event.startsAt));
 }
 
+function EventCountdown({ event }: { event: EventRecord }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!event.startsAt) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, [event.startsAt]);
+
+  if (!event.startsAt) return null;
+
+  const start = new Date(event.startsAt).getTime();
+  if (!Number.isFinite(start)) return null;
+
+  const end = event.endsAt ? new Date(event.endsAt).getTime() : null;
+  if (now >= start && (end === null || now <= end)) {
+    return <span className="inline-flex rounded-full bg-emerald-500/15 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-400">Live now</span>;
+  }
+  if (end !== null && now > end) {
+    return <span className="inline-flex rounded-full bg-surface-elevated px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">Event concluded</span>;
+  }
+
+  const remaining = Math.max(0, start - now);
+  const days = Math.floor(remaining / 86_400_000);
+  const hours = Math.floor((remaining % 86_400_000) / 3_600_000);
+  const minutes = Math.floor((remaining % 3_600_000) / 60_000);
+
+  return (
+    <span className="inline-flex rounded-full bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+      Starts in {days}d {hours}h {minutes}m
+    </span>
+  );
+}
+
 export default function EventsPage({ initialEvents }: Props) {
   const router = useRouter();
 
@@ -200,6 +234,9 @@ export default function EventsPage({ initialEvents }: Props) {
                       <CalendarIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                       <span>{formatEventDate(event)}</span>
                     </p>
+                    <div className="mt-2">
+                      <EventCountdown event={event} />
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-4">
                     <div className="space-y-2 text-xs text-text-secondary">
