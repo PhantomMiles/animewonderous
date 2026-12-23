@@ -58,6 +58,21 @@ type Event = {
 
 type Props = { event: Event };
 
+function formatEventDateTime(
+  value: string | Date,
+  timeZone = 'Africa/Lagos',
+  includeTime = false,
+) {
+  return new Intl.DateTimeFormat('en-NG', {
+    timeZone,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    ...(includeTime ? { hour: 'numeric' as const, minute: '2-digit' as const } : {}),
+  }).format(new Date(value));
+}
+
 export default function EventDetailsPage({ event }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
