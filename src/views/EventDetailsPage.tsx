@@ -209,7 +209,7 @@ export default function EventDetailsPage({ event }: Props) {
                   <span>
                     {event.startsAt
                       ? formatEventDateTime(event.startsAt, event.timeZone || 'Africa/Lagos', true)
-                      : event.date
+                      : event.date && event.date !== 'Date to be confirmed'
                         ? `${event.date} · Exact date and time to be confirmed`
                         : 'Exact date to be confirmed'}
                   </span>
