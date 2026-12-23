@@ -43,6 +43,10 @@ type Event = {
   id: string;
   title: string;
   date: string;
+  startsAt?: string | Date | null;
+  endsAt?: string | Date | null;
+  timeZone?: string | null;
+  isAnnual?: boolean;
   location: string;
   category: string;
   image: string;
@@ -149,7 +153,12 @@ export default function EventDetailsPage({ event }: Props) {
                   </div>
                   <div>
                     <p className="text-[10px] text-text-muted uppercase font-bold">Date</p>
-                    <p className="text-sm font-bold">{event.date}</p>
+                    <p className="text-sm font-bold">
+                      {event.startsAt
+                        ? formatEventDateTime(event.startsAt, event.timeZone || 'Africa/Lagos')
+                        : event.date}
+                    </p>
+                    {event.isAnnual && <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-primary">Annual event</p>}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -158,7 +167,11 @@ export default function EventDetailsPage({ event }: Props) {
                   </div>
                   <div>
                     <p className="text-[10px] text-text-muted uppercase font-bold">Time</p>
-                    <p className="text-sm font-bold">10:00 AM - 08:00 PM</p>
+                    <p className="text-sm font-bold">
+                      {event.startsAt
+                        ? `${formatEventDateTime(event.startsAt, event.timeZone || 'Africa/Lagos', true).split(' at ').pop()}${event.endsAt ? ` - ${formatEventDateTime(event.endsAt, event.timeZone || 'Africa/Lagos', true).split(' at ').pop()}` : ''}`
+                        : 'Time to be confirmed'}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
