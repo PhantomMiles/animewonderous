@@ -6,12 +6,12 @@ ALTER TABLE "Event"
   ADD COLUMN "isAnnual" BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN "seriesKey" TEXT;
 
--- Shibuya Fest's previously agreed edition date and published event-day hours.
--- 10:00–20:00 Africa/Lagos is stored as UTC (09:00–19:00).
+-- Shibuya Fest's current official Road to Shibuya event date and published event-day hours.
+-- 12:00–18:00 Africa/Lagos is stored as UTC (09:00–19:00).
 UPDATE "Event"
 SET
-  "startsAt" = TIMESTAMP '2026-12-12 09:00:00',
-  "endsAt" = TIMESTAMP '2026-12-12 19:00:00',
+  "startsAt" = TIMESTAMP '2026-12-13 11:00:00',
+  "endsAt" = TIMESTAMP '2026-12-13 17:00:00',
   "isAnnual" = true,
   "seriesKey" = 'shibuya-fest'
 WHERE "id" = 'shibuya-fest-3';
