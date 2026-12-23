@@ -216,6 +216,9 @@ export default function AdminDashboard({ data }: Props) {
                 <Link href="/admin/tickets/scan" className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-text-secondary transition-all hover:bg-surface-elevated hover:text-foreground">
                   <QrCode className="h-4 w-4 shrink-0" /> Ticket check-in
                 </Link>
+                <Link href="/admin/events" className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-text-secondary transition-all hover:bg-surface-elevated hover:text-foreground">
+                  <Activity className="h-4 w-4 shrink-0" /> Event scheduling
+                </Link>
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
