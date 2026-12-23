@@ -128,7 +128,7 @@ export default function EventScheduleManager({ events }: { events: EventRecord[]
                 This event happens every year
               </label>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-                <p className="text-xs text-text-muted">A precise date is required for countdowns and the event calendar. Month-only dates remain un-timed until set here.</p>
+                <p className="text-xs text-text-muted">Set precise start and end dates to enable automatic annual rollover. Events without exact dates remain visible with a date-confirmation note.</p>
                 <Button type="submit" disabled={isPending} className="gap-2">
                   <Save className="h-4 w-4" /> {isPending ? 'Saving…' : 'Save schedule'}
                 </Button>
