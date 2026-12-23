@@ -1,6 +1,7 @@
 import { prisma } from './prisma';
 import {
   formatEventDateLabel,
+  getNextEventEditionTitle,
   getEventLocalYear,
   setEventLocalYear,
 } from './eventSchedule';
