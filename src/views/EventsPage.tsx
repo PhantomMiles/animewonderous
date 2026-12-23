@@ -5,7 +5,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { Calendar as CalendarIcon, MapPin, Search, ChevronLeft, ChevronRight, ArrowRight, Repeat2 } from 'lucide-react';
+import { Calendar as CalendarIcon, MapPin, Search, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -38,40 +38,12 @@ function eventDateKey(value: string | Date, timeZone = 'Africa/Lagos') {
 }
 
 function formatEventDate(event: EventRecord) {
-  if (!event.startsAt) return event.date || 'Date to be confirmed';
+  if (!event.startsAt) return event.date ? `${event.date} · Exact date and time to be confirmed` : 'Exact date to be confirmed';
   return new Intl.DateTimeFormat('en-NG', {
     timeZone: event.timeZone || 'Africa/Lagos',
     weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
     hour: 'numeric', minute: '2-digit',
   }).format(new Date(event.startsAt));
-}
-
-function EventCountdown({ event }: { event: EventRecord }) {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    if (!event.startsAt) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
-  }, [event.startsAt]);
-
-  if (!event.startsAt) {
-    return <span className="rounded-full bg-amber-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-400">Exact date to be confirmed</span>;
-  }
-
-  const start = new Date(event.startsAt).getTime();
-  const end = event.endsAt ? new Date(event.endsAt).getTime() : null;
-  if (now >= start && (end === null || now <= end)) {
-    return <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-400">Live now</span>;
-  }
-  if (end !== null && now > end) {
-    return <span className="rounded-full bg-surface-elevated px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-text-muted">Event concluded</span>;
-  }
-  const remaining = Math.max(0, start - now);
-  const days = Math.floor(remaining / 86_400_000);
-  const hours = Math.floor((remaining % 86_400_000) / 3_600_000);
-  const minutes = Math.floor((remaining % 3_600_000) / 60_000);
-  return <span className="rounded-full bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">Starts in {days}d {hours}h {minutes}m</span>;
 }
 
 export default function EventsPage({ initialEvents }: Props) {
@@ -145,7 +117,7 @@ export default function EventsPage({ initialEvents }: Props) {
           <p className="mb-3 text-xs font-black uppercase tracking-[.25em] text-primary">AnimeWonderous experiences</p>
           <h1 className="font-display text-4xl uppercase tracking-wider sm:text-5xl">Events & Meetups</h1>
           <p className="mt-2 max-w-2xl text-sm text-text-secondary">
-            Find the next gathering, check its actual local start time and follow the countdown.
+            Find the next gathering and check its event date and location.
           </p>
         </div>
 
@@ -219,17 +191,18 @@ export default function EventsPage({ initialEvents }: Props) {
                 </div>
                 <div className="flex flex-1 flex-col justify-between gap-5 p-6">
                   <div>
-                    <div className="mb-3 flex flex-wrap items-center gap-2">
-                      {event.isAnnual && <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase text-primary"><Repeat2 className="h-3 w-3" /> Annual</span>}
-                      <EventCountdown event={event} />
-                      <span className="ml-auto text-sm font-bold text-primary">From ₦{event.price.toLocaleString()}</span>
+                    <div className="mb-3 flex justify-end">
+                      <span className="text-sm font-bold text-primary">From ₦{event.price.toLocaleString()}</span>
                     </div>
                     <h2 className="mb-2 font-display text-xl uppercase tracking-wide transition-colors group-hover:text-primary">{event.title}</h2>
                     <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary">{event.description}</p>
+                    <p className="mt-3 flex items-start gap-1.5 text-xs font-semibold text-text-secondary">
+                      <CalendarIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                      <span>{formatEventDate(event)}</span>
+                    </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-4">
                     <div className="space-y-2 text-xs text-text-secondary">
-                      <span className="flex items-center gap-1.5"><CalendarIcon className="h-3.5 w-3.5 text-primary" /> {formatEventDate(event)}</span>
                       <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-primary" /> {event.location}</span>
                     </div>
                     <Link href={`/events/${event.id}`}>
