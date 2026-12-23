@@ -93,7 +93,7 @@ export function setEventLocalYear(
  * remain unchanged, so events such as CODEN keep their existing name.
  */
 export function getNextEventEditionTitle(title: string): string {
-  const match = title.match(/^(.*?)(\\d+)\\.0$/);
+  const match = title.match(/^(.*?)(\d+)\.0$/);
   if (!match) return title;
 
   const prefix = match[1];
