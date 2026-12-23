@@ -87,6 +87,22 @@ export function setEventLocalYear(
   return new Date(candidate);
 }
 
+/**
+ * Advances a numbered event edition title (for example, Shibuya Fest 4.0
+ * becomes Shibuya Fest 5.0). Titles without a numeric .0 edition suffix
+ * remain unchanged, so events such as CODEN keep their existing name.
+ */
+export function getNextEventEditionTitle(title: string): string {
+  const match = title.match(/^(.*?)(\\d+)\\.0$/);
+  if (!match) return title;
+
+  const prefix = match[1];
+  const edition = Number(match[2]);
+  if (!Number.isSafeInteger(edition)) return title;
+
+  return `${prefix}${edition + 1}.0`;
+}
+
 export function formatEventDateLabel(value: Date, timeZone = DEFAULT_EVENT_TIME_ZONE): string {
   return new Intl.DateTimeFormat('en-US', {
     month: 'long',
