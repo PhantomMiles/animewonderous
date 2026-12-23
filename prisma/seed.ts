@@ -44,8 +44,8 @@ async function main() {
   for (const e of EVENTS) {
     const scheduleDefaults = e.id === 'shibuya-fest-3'
       ? {
-          startsAt: new Date('2026-12-12T09:00:00.000Z'),
-          endsAt: new Date('2026-12-12T19:00:00.000Z'),
+          startsAt: new Date('2026-12-13T11:00:00.000Z'),
+          endsAt: new Date('2026-12-13T17:00:00.000Z'),
           timeZone: 'Africa/Lagos',
           isAnnual: true,
           seriesKey: 'shibuya-fest',
