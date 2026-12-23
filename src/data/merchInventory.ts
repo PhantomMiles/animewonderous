@@ -8,25 +8,6 @@ export type MerchInventoryItem = {
   description: string;
 };
 
-function describeInventoryItem(item: MerchInventoryItem): string {
-  const label = item.variant ? `${item.name} (${item.variant})` : item.name;
-  const categoryCopy: Record<string, string> = {
-    Accessories: `Add a little anime personality to your everyday style with this ${label}. It is an easy finishing touch for fans, and a thoughtful small gift for someone who loves the series.`,
-    Cosplay: `Complete a character-inspired look with this ${label}. It is a themed accessory for cosplay outfits, conventions, fan gatherings and photos.`,
-    Apparel: `Bring anime-inspired style into your wardrobe with this ${label}. Wear it for casual outings, fan events or whenever you want your favourite series to be part of your look.`,
-    'Posters & Art': `Give your space a fresh anime-inspired touch with this ${label}. A decorative choice for bedrooms, study areas, gaming rooms and collection displays.`,
-    Collectibles: `Add another character piece to your collection with this ${label}. It is a fun display addition for a desk, shelf or collector’s cabinet.`,
-    Stationery: `Make everyday notes a little more enjoyable with this ${label}. A handy stationery pick for school, work, journaling or gifting to a fellow fan.`,
-    'Home & Lifestyle': `Bring a touch of anime into your everyday space with this ${label}. A fun addition to a desk, bedroom or fan-inspired setup.`,
-  };
-  let description = categoryCopy[item.category] ?? `Show your love for anime with this ${label}. A simple fan-inspired addition to your everyday collection.`;
-
-  if (item.id === 'inventory-phone-case') description += ' Please confirm the design and compatible phone model before ordering.';
-  if (item.id === 'inventory-airpod-cases') description += ' Please check your AirPods model and case fit before ordering.';
-  if (item.id === 'inventory-mask') description += ' Check the available character design before ordering.';
-  return description;
-}
-
 export const MERCH_INVENTORY_2026: MerchInventoryItem[] = [
   { id: 'inventory-dragon-eye-ring-yellow', name: "Dragon Eye Ring", variant: "Yellow", category: "Accessories", quantity: 2, price: 3500, description: "Add a little anime personality to your everyday style with this Dragon Eye ring in Yellow. Its bright colour makes an easy finishing touch for casual outfits and fan collections." },
   { id: 'inventory-dragon-eye-ring-red', name: "Dragon Eye Ring", variant: "Red", category: "Accessories", quantity: 2, price: 3500, description: "Add a little anime personality to your everyday style with this Dragon Eye ring in Red. Its bold colour makes an easy finishing touch for casual outfits and fan collections." },
