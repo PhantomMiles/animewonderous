@@ -36,7 +36,7 @@ export default function HomePage({ products, events, forumPosts }: Props) {
     const timeout = window.setTimeout(() => router.refresh(), Math.max(1_000, delay));
     return () => window.clearTimeout(timeout);
   }, [events, router]);
-  const codenEvent = events.find((event) => event.id === 'coden-2027');
+  const codenEvent = events.find((event) => event.seriesKey === 'coden' || event.id === 'coden-2027');
   const codenScheduleLabel = codenEvent?.startsAt
     ? new Intl.DateTimeFormat('en-NG', {
         month: 'short', day: 'numeric', year: 'numeric', timeZone: codenEvent.timeZone || 'Africa/Lagos',
