@@ -7,7 +7,7 @@ ALTER TABLE "Event"
   ADD COLUMN "seriesKey" TEXT;
 
 -- Shibuya Fest's current official Road to Shibuya event date and published event-day hours.
--- 12:00–18:00 Africa/Lagos is stored as UTC (09:00–19:00).
+-- 12:00–18:00 Africa/Lagos is stored as UTC (11:00–17:00).
 UPDATE "Event"
 SET
   "startsAt" = TIMESTAMP '2026-12-13 11:00:00',
