@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
@@ -7,6 +7,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Star, ArrowRight, Play, Heart, Calendar, MapPin, MessageSquare, ChevronRight, ShoppingCart, BookOpen } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 type Props = {
   products: any[];
@@ -15,7 +16,26 @@ type Props = {
 };
 
 export default function HomePage({ products, events, forumPosts }: Props) {
+  const router = useRouter();
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+
+  useEffect(() => {
+    const now = Date.now();
+    const annualEndTimes = events
+      .filter((event) => event.isAnnual && event.endsAt)
+      .map((event) => new Date(event.endsAt).getTime())
+      .filter((time) => Number.isFinite(time));
+
+    if (annualEndTimes.length === 0) return;
+
+    const alreadyEnded = annualEndTimes.some((time) => time <= now);
+    const nextEnd = Math.min(...annualEndTimes.filter((time) => time > now));
+    const delay = alreadyEnded ? 1_000 : Number.isFinite(nextEnd) ? nextEnd - now + 1_000 : null;
+    if (delay === null) return;
+
+    const timeout = window.setTimeout(() => router.refresh(), Math.max(1_000, delay));
+    return () => window.clearTimeout(timeout);
+  }, [events, router]);
   const codenEvent = events.find((event) => event.id === 'coden-2027');
   const codenScheduleLabel = codenEvent?.startsAt
     ? new Intl.DateTimeFormat('en-NG', {
