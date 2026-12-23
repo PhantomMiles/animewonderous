@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { ArrowLeft, CalendarClock, CopyPlus, Save } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Save } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
-import { adminCreateNextEventEdition, adminUpdateEventSchedule } from './actions';
+import { adminUpdateEventSchedule } from './actions';
 
 type EventRecord = {
   id: string;
@@ -78,27 +78,6 @@ export default function EventScheduleManager({ events }: { events: EventRecord[]
     });
   }
 
-  function createEdition(event: EventRecord, form: HTMLFormElement) {
-    const data = new FormData(form);
-    startTransition(async () => {
-      setMessage(null);
-      try {
-        const result = await adminCreateNextEventEdition({
-          eventId: event.id,
-          startDate: String(data.get('editionDate') ?? ''),
-          startTime: String(data.get('editionTime') ?? ''),
-          endDate: String(data.get('editionEndDate') ?? ''),
-          endTime: String(data.get('editionEndTime') ?? ''),
-        });
-        form.reset();
-        setMessage(`Created a new edition of ${event.title} (${result.id}).`);
-        router.refresh();
-      } catch (error) {
-        setMessage(error instanceof Error ? error.message : 'Could not create the next edition.');
-      }
-    });
-  }
-
   return (
     <main className="container mx-auto min-h-screen px-4 py-10 lg:px-8">
       <div className="mb-8">
@@ -156,31 +135,7 @@ export default function EventScheduleManager({ events }: { events: EventRecord[]
               </div>
             </form>
 
-            {event.isAnnual && (
-              <form onSubmit={(e) => { e.preventDefault(); createEdition(event, e.currentTarget); }} className="mt-6 space-y-4 rounded-2xl border border-primary/25 bg-primary/5 p-4">
-                <div className="flex items-center gap-2">
-                  <CopyPlus className="h-4 w-4 text-primary" />
-                  <h3 className="text-sm font-bold">Create next edition</h3>
-                </div>
-                <p className="text-xs leading-5 text-text-secondary">Creates a separate event record and copies the current ticket tiers and university hubs. Previous editions and their tickets remain unchanged.</p>
-                <DateFields prefix="edition" />
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label className="space-y-1.5 text-xs font-semibold text-text-secondary">
-                    <span>End date</span>
-                    <input name="editionEndDate" type="date" className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground" />
-                  </label>
-                  <label className="space-y-1.5 text-xs font-semibold text-text-secondary">
-                    <span>End time (Africa/Lagos)</span>
-                    <input name="editionEndTime" type="time" className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground" />
-                  </label>
-                </div>
-                <div className="flex justify-end">
-                  <Button type="submit" disabled={isPending} variant="outline" className="gap-2">
-                    <CopyPlus className="h-4 w-4" /> Create separate edition
-                  </Button>
-                </div>
-              </form>
-            )}
+
           </article>
         ))}
       </div>
