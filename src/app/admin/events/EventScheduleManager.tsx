@@ -88,7 +88,7 @@ export default function EventScheduleManager({ events }: { events: EventRecord[]
           <CalendarClock className="h-7 w-7 text-primary" />
           <div>
             <h1 className="font-display text-3xl font-black uppercase">Event Scheduling</h1>
-            <p className="mt-1 text-sm text-text-secondary">Manage precise event dates, times and annual editions. All times use Africa/Lagos.</p>
+            <p className="mt-1 text-sm text-text-secondary">Manage event dates and times. Annual events automatically roll over after their scheduled end time, while previous editions and ticket histories are retained. All times use Africa/Lagos.</p>
           </div>
         </div>
       </div>
