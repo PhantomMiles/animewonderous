@@ -146,8 +146,24 @@ export async function getCurrentEventsForDisplay() {
     seriesKeys.map((seriesKey) => ensureNextAnnualEdition(seriesKey)),
   );
   const latestBySeries = new Map<string, string>();
-  for (const event of latestEditions) {
-    if (event?.seriesKey) latestBySeries.set(event.seriesKey, event.id);
+  for (let index = 0; index < seriesKeys.length; index += 1) {
+    const seriesKey = seriesKeys[index];
+    const currentEdition = latestEditions[index];
+
+    if (currentEdition) {
+      latestBySeries.set(seriesKey, currentEdition.id);
+      continue;
+    }
+
+    // Keep annual events visible when their date has not yet been confirmed.
+    // For example, CODEN is annual but deliberately has no exact startsAt yet.
+    const latestUnscheduledEdition = storedEvents
+      .filter((event) => event.isAnnual && event.seriesKey === seriesKey)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+
+    if (latestUnscheduledEdition) {
+      latestBySeries.set(seriesKey, latestUnscheduledEdition.id);
+    }
   }
 
   const refreshedEvents = await prisma.event.findMany({
