@@ -726,6 +726,27 @@ const DRAFT_MERCH_LISTINGS: DraftMerchListing[] = [
 ];
 
 function makeDraftMerchProduct([id, name, category, price, franchise, productType]: DraftMerchListing): ProductItem {
+  const copyByCategory: Record<string, string> = {
+    Apparel: `Bring your ${franchise} fandom into your everyday wardrobe with this ${productType}. It is an easy piece to style for relaxed outings, anime meet-ups and convention days.`,
+    Accessories: `Add a little ${franchise} personality to your everyday carry with this ${productType}. A simple way to personalise your keys, bag, outfit or daily essentials.`,
+    'Home & Lifestyle': `Give your space a touch of ${franchise} with this ${productType}. A fun addition to a desk, bedroom, study corner or everyday routine.`,
+    'Posters & Art': `Bring ${franchise} artwork into your space with this ${productType}. A decorative pick for bedrooms, study areas, gaming rooms and collector displays.`,
+    Collectibles: `Make room on your display shelf for this ${franchise} ${productType}. A character-inspired addition for desks, display cabinets and growing anime collections.`,
+    Cosplay: `Put the finishing touch on your ${franchise}-inspired cosplay with this ${productType}. A themed accessory for conventions, fan gatherings and character photos.`,
+    'Gaming & Desk': `Bring a little ${franchise} energy to your setup with this ${productType}. A practical desk accessory for study sessions, work and gaming.`,
+    'Manga & Media': `Spend more time with the world of ${franchise} through this ${productType}. A welcome addition to a fan’s reading or media collection.`,
+  };
+
+  const extraNote = id === 'draft-phone-case-anime'
+    ? ' Please confirm your phone model and compatibility before ordering.'
+    : id === 'draft-airpods-case-anime'
+      ? ' Please check your AirPods model for compatibility before ordering.'
+      : id === 'draft-cosplay-costume-demon-slayer'
+        ? ' Check the final size guide and included costume pieces before ordering.'
+        : id === 'draft-cosplay-wig'
+          ? ' Check the final product photos for the available colour and styling.'
+          : '';
+
   return {
     id,
     name,
@@ -734,7 +755,7 @@ function makeDraftMerchProduct([id, name, category, price, franchise, productTyp
     currency: '₦',
     rating: 0,
     images: [],
-    description: `${franchise} ${productType} listing concept. This is a proposed retail price only. Confirm supplier, licensing, landed cost, sizes/specifications, and availability before publication.`,
+    description: (copyByCategory[category] ?? `Show your love for ${franchise} with this ${productType}. A fan-inspired addition to your everyday collection.`) + extraNote,
     stock: 0,
     tags: ['Draft', 'Price Estimate', franchise],
     isPublished: false,
@@ -754,8 +775,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/ultra-instinct-2.jpg',
       '/merch/ultra-instinct-3.jpg'
     ],
-    description:
-      'Hand-painted master grade collectible statue depicting Ultra Instinct Son Goku with dynamic aura translucency and integrated LED pedestal light.',
+    description: "Bring a standout piece of Dragon Ball artwork to your collection. This Ultra Instinct Goku statue is designed as a dramatic display centrepiece, with a dynamic pose, hand-painted details, a translucent aura effect and an illuminated pedestal.",
     stock: 8,
     tags: ['Bestseller', 'Limited Edition'],
   },
@@ -770,8 +790,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/cyberpunk-katana-1.jpg',
       '/merch/cyberpunk-katana-2.jpg'
     ],
-    description:
-      'High-grade decorative cosplay katana featuring neon accent trims and custom laser-etched scabbard.',
+    description: "Complete a cosplay look or add a striking display piece with this cyberpunk-inspired ronin katana replica. Neon-style accent detailing and a custom etched scabbard give it a futuristic finish. Intended as a decorative cosplay accessory.",
     stock: 15,
     tags: ['Cosplay', 'New Arrival'],
   },
@@ -787,8 +806,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/shibuya-fest-hoodie-2.jpg',
       '/merch/shibuya-fest-hoodie-3.jpg',
     ],
-    description:
-      'Heavyweight 400gsm cotton fleece hoodie with high-density Shibuya Fest back artwork and embroidered anime sleeve patches.',
+    description: "Rep Shibuya Fest beyond the event with this official oversized hoodie. The heavyweight 400gsm cotton fleece, bold back artwork and embroidered anime-inspired sleeve patches make it an easy statement layer for everyday wear.",
     stock: 45,
     tags: ['Official Merch', 'Hot Item'],
   },
@@ -803,8 +821,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/hashira-artbook-1.jpg',
       '/merch/hashira-artbook-2.jpg'
     ],
-    description:
-      'Official hardcover concept art collection featuring full-color character illustrations, production notes, and exclusive key visual sketches.',
+    description: "Explore the world of Demon Slayer through a hardcover collection of Hashira artwork. Packed with full-colour character illustrations, production notes and concept sketches, this artbook is a great addition to a fan’s bookshelf or creative reference collection.",
     stock: 22,
     tags: ['Artbook', 'Import'],
   },
@@ -818,7 +835,7 @@ export const PRODUCTS: ProductItem[] = [
     images: [
       '/merch/akatsuki-hoodie.jpg',
     ],
-    description: 'Comfortable and stylish Akastuki hoodie that makes you stand out from the crowd. Join the Akatsuki with this cool hoodie',
+    description: "Show your allegiance to the Akatsuki with this anime-inspired hoodie. It is an easy casual layer for anime events, meet-ups or everyday outfits, and a simple way to bring your favourite Naruto Shippuden organisation into your wardrobe.",
     stock: 50,
     tags: ['Anime', 'New Arrival'],
   },
@@ -832,7 +849,7 @@ export const PRODUCTS: ProductItem[] = [
     images: [
       '/merch/gojo.jpg',
     ],
-    description: 'A cool and detailed Gojo statue, that brings the aura to your living space wherever you put it.',
+    description: "Add Satoru Gojo to your display shelf with this character statue. Its collectible format makes it a fun addition to a desk, bookshelf or anime figure collection.",
     stock: 50,
     tags: ['Anime', 'Statue'],
   },
@@ -846,7 +863,7 @@ export const PRODUCTS: ProductItem[] = [
     images: [
       '/merch/poke-keychain.jpg',
     ],
-    description: 'A cool and detailed Pokemon keychain set.',
+    description: "Keep a little Pokémon with you wherever you go. This keychain set is a handy accessory for keys, bags and backpacks, and makes a playful gift for a Pokémon fan.",
     stock: 50,
     tags: ['Anime', 'Keychain'],
   },
@@ -860,7 +877,7 @@ export const PRODUCTS: ProductItem[] = [
     images: [
       '/merch/demon-slayer-hoodie.jpg',
     ],
-    description: 'A cool and detailed Demon Slayer hoodie.',
+    description: "Bring the world of Demon Slayer into your everyday style with this Kamado Tanjiro hoodie. It is a casual anime-inspired layer for convention days, meet-ups and relaxed outings.",
     stock: 50,
     tags: ['Anime', 'Hoodie'],
   },
@@ -876,7 +893,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/hashira-keychain-2.jpg',
       '/merch/hashira-keychain-3.jpg',
     ],
-    description: 'A cool and detailed Demon Slayer Hashira keychain set.',
+    description: "Take your favourite Hashira along on your daily routine with this Demon Slayer keychain set. Clip the pieces to your keys, bag or backpack for an easy anime-inspired finishing touch.",
     stock: 50,
     tags: ['Anime', 'Keychain'],
   },
@@ -890,7 +907,7 @@ export const PRODUCTS: ProductItem[] = [
     images: [
       '/merch/straw-hat.jpg',
     ],
-    description: 'This straw hat makes you look and feel like you are the aspiring Pirate King.',
+    description: "Set sail in Straw Hat style with this Monkey D. Luffy-inspired hat. It is a fun cosplay accessory for conventions, themed photos and One Piece fan gatherings.",
     stock: 50,
     tags: ['Anime', 'Cosplay'],
   },
@@ -906,7 +923,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/tokyo-revengers-2.jpg',
       '/merch/tokyo-revengers-3.jpg',
     ],
-    description: 'Show your love for Tokyo Revengers with this cool hoodie.',
+    description: "Give your casual wardrobe a Tokyo Revengers update with this anime hoodie. An easy everyday layer for fans who want to wear their fandom beyond the screen.",
     stock: 50,
     tags: ['Anime', 'Hoodie'],
   },
@@ -922,7 +939,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/zoro-2.jpg',
       '/merch/zoro-3.jpg',
     ],
-    description: 'Show your love for Zoro with this cool hoodie.',
+    description: "Show your appreciation for the swordsman of the Straw Hat crew with this Zoro hoodie. Pair it with your favourite casual basics for an easy anime-inspired look.",
     stock: 50,
     tags: ['Anime', 'Hoodie'],
   },
@@ -938,7 +955,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/luffy-2.jpg',
       '/merch/luffy-3.jpg',
     ],
-    description: 'A cool and detailed Monkey D Luffy hoodie.',
+    description: "Bring a little One Piece energy to your everyday outfit with this Monkey D. Luffy hoodie. A casual wardrobe pick for fans, anime gatherings and laid-back weekends.",
     stock: 50,
     tags: ['Anime', 'Hoodie'],
   },
@@ -954,7 +971,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/naruto-figure-2.jpg',
       '/merch/naruto-figure-3.jpg',
     ],
-    description: 'A cool and detailed Naruto action figure.',
+    description: "Add the Seventh Hokage’s journey to your collection with this Naruto action figure. Display it on a desk, shelf or alongside the rest of your favourite anime characters.",
     stock: 50,
     tags: ['Anime', 'Action Figure'],
   },
@@ -970,7 +987,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/naruto-ring-2.jpg',
       '/merch/naruto-ring-3.jpg',
     ],
-    description: 'Show your love for Naruto with this cool Konoha rings.',
+    description: "Finish your look with these Naruto Konoha-inspired rings. They are a subtle way to show your fandom and make a neat addition to an anime accessory collection.",
     stock: 50,
     tags: ['Anime', 'Accessories'],
   },
@@ -986,7 +1003,7 @@ export const PRODUCTS: ProductItem[] = [
       '/merch/shibuya-fest-sweats-2.jpg',
       '/merch/shibuya-fest-sweats-3.jpg',
     ],
-    description: 'A cool and detailed Shibuya Fest sweatpants.',
+    description: "Keep your Shibuya Fest look comfortable with these official sweatpants. They pair easily with casual tops and the matching event hoodie, bringing the festival style into everyday wear.",
     stock: 50,
     tags: ['Official Merch', 'Hot Item'],
   },
