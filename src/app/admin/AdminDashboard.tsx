@@ -16,6 +16,7 @@ import {
   adminSetProductPublished,
   adminImportDraftMerch,
   adminImport2026MerchInventory,
+  adminReconcileProductCatalogue,
 } from './actions';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -197,6 +198,16 @@ export default function AdminDashboard({ data }: Props) {
     startTransition(async () => {
       const count = await adminImport2026MerchInventory();
       setDraftImportMessage(`${count} merchandise inventory records synced and published with branded category artwork where product photos are unavailable.`);
+      router.refresh();
+    });
+  }
+
+  function handleReconcileProductCatalogue() {
+    startTransition(async () => {
+      const result = await adminReconcileProductCatalogue();
+      setDraftImportMessage(
+        `${result.added} missing catalogue items added. Customer-facing descriptions refreshed for ${result.descriptionsRefreshed} items; existing prices, stock, images and publication settings were kept.`
+      );
       router.refresh();
     });
   }
@@ -410,6 +421,9 @@ export default function AdminDashboard({ data }: Props) {
                     <Button size="sm" variant="outline" disabled={isPending} onClick={handleImport2026Inventory}>
                       Sync & Publish 2026 Inventory
                     </Button>
+                    <Button size="sm" variant="outline" disabled={isPending} onClick={handleReconcileProductCatalogue}>
+                      Reconcile Full Catalogue
+                    </Button>
                     <Button size="sm" variant="outline" disabled={isPending} onClick={handleImportDraftMerch}>
                       Import Proposed Merch Drafts
                     </Button>
@@ -419,7 +433,7 @@ export default function AdminDashboard({ data }: Props) {
                   </div>
                 </div>
                 <p className="text-sm text-text-secondary">
-                  The 2026 inventory sync applies the supplied prices and quantities and publishes all 43 items with branded category artwork wherever product-specific photos are unavailable. Replace placeholders with verified product photos when ready.
+                  Reconcile Full Catalogue adds missing products from the legacy mock catalogue, proposed listings and 2026 stock board. It refreshes customer-facing descriptions while preserving existing admin-managed prices, stock, photos and publication settings. Replace category artwork with verified product photos when ready.
                 </p>
                 {draftImportMessage && <p className="text-sm text-emerald-400">{draftImportMessage}</p>}
                 <div className="bg-surface border border-border rounded-2xl overflow-hidden">
