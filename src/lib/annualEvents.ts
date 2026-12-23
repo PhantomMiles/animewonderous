@@ -75,7 +75,7 @@ export async function ensureNextAnnualEdition(seriesKey: string, now = new Date(
   const createEdition = () => prisma.event.create({
     data: {
       id: editionId,
-      title: latest.title,
+      title: getNextEventEditionTitle(latest.title),
       date: formatEventDateLabel(nextStartsAt, timeZone),
       startsAt: nextStartsAt,
       endsAt: nextEndsAt,
