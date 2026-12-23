@@ -18,6 +18,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import Image from 'next/image';
+import { getMerchPlaceholder } from '../lib/merchPlaceholders';
 
 const ITEMS_PER_PAGE = 12;
 
@@ -237,7 +238,7 @@ export default function ShopPage({ products }: Props) {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {paginatedProducts.map((product) => {
                   const name = product.name;
-                  const image = product.images?.[0] || '/merch/shibuya-fest-hoodie-1.jpg';
+                  const image = product.images?.[0] || getMerchPlaceholder(product.category);
                   const badgeTag = product.tags?.[0];
 
                   return (
