@@ -38,15 +38,62 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    const savedCart = localStorage.getItem('animewonderous_cart');
-    if (savedCart) {
+    let cancelled = false;
+
+    async function restoreCart() {
+      const savedCart = localStorage.getItem('animewonderous_cart');
+      if (!savedCart) {
+        if (!cancelled) setIsLoaded(true);
+        return;
+      }
+
+      let previousItems: CartItem[] = [];
       try {
-        setCart(JSON.parse(savedCart));
-      } catch (e) {
-        console.error('Failed to parse cart', e);
+        const parsed = JSON.parse(savedCart);
+        if (Array.isArray(parsed)) previousItems = parsed;
+      } catch (error) {
+        console.error('Failed to parse saved cart', error);
+      }
+
+      const quantities = new Map(
+        previousItems
+          .filter((item) => item && typeof item.id === 'string')
+          .map((item) => [item.id, Math.max(1, Math.floor(Number(item.quantity) || 1))])
+      );
+      const ids = [...quantities.keys()];
+
+      try {
+        if (ids.length > 0) {
+          const response = await fetch('/api/cart/resolve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids }),
+          });
+          if (!response.ok) throw new Error('Could not refresh saved cart products');
+
+          const data = await response.json();
+          const freshItems = Array.isArray(data.products)
+            ? data.products.map((product: Product) => ({
+                ...product,
+                quantity: quantities.get(product.id) ?? 1,
+              }))
+            : [];
+          if (!cancelled) setCart(freshItems);
+        } else if (!cancelled) {
+          setCart([]);
+        }
+      } catch (error) {
+        // Preserve the saved cart when the product service is temporarily
+        // unavailable. Checkout still recalculates every price on the server.
+        console.error('Could not refresh saved cart; using cached values', error);
+        if (!cancelled) setCart(previousItems);
+      } finally {
+        if (!cancelled) setIsLoaded(true);
       }
     }
-    setIsLoaded(true);
+
+    void restoreCart();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
