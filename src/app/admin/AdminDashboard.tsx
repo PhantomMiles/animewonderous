@@ -121,7 +121,7 @@ function ProductModal({
                   </div>
                 ))}
               </div>
-              <CldUploadWidget uploadPreset="animewonderous_preset" onSuccess={(r: any) => setUploadedImages(imgs => [...imgs, r.info.secure_url])}>
+              <CldUploadWidget uploadPreset="animewonderous_preset" onSuccess={(r: any) => setUploadedImages(imgs => [...imgs.filter(image => !image.startsWith('/merch/placeholders/')), r.info.secure_url])}>
                 {({ open }) => (
                   <button type="button" onClick={() => open()} className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-medium transition-colors">
                     <ImageIcon className="h-4 w-4" /> Upload Image
