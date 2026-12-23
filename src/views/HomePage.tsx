@@ -37,6 +37,7 @@ export default function HomePage({ products, events, forumPosts }: Props) {
     return () => window.clearTimeout(timeout);
   }, [events, router]);
   const codenEvent = events.find((event) => event.seriesKey === 'coden' || event.id === 'coden-2027');
+  const shibuyaEvent = events.find((event) => event.seriesKey === 'shibuya-fest' || event.id === 'shibuya-fest-3');
   const codenScheduleLabel = codenEvent?.startsAt
     ? new Intl.DateTimeFormat('en-NG', {
         month: 'short', day: 'numeric', year: 'numeric', timeZone: codenEvent.timeZone || 'Africa/Lagos',
@@ -101,11 +102,11 @@ export default function HomePage({ products, events, forumPosts }: Props) {
                 </div>
               </Link>
 
-              <Link href="/events/shibuya-fest-3" className="bg-surface/80 backdrop-blur-md p-2 sm:py-3 sm:px-6 rounded-full border border-border flex items-center gap-0 sm:gap-3 hover:border-orange-500/50 hover:-translate-y-1 transition-all cursor-pointer group shadow-xl">
+              <Link href={shibuyaEvent ? `/events/${shibuyaEvent.id}` : '/events/shibuya-fest-3'} className="bg-surface/80 backdrop-blur-md p-2 sm:py-3 sm:px-6 rounded-full border border-border flex items-center gap-0 sm:gap-3 hover:border-orange-500/50 hover:-translate-y-1 transition-all cursor-pointer group shadow-xl">
                 <div className="h-10 w-10 sm:h-8 sm:w-8 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-500 shrink-0">
                   <Calendar className="h-5 w-5 sm:h-4 sm:w-4" />
                 </div>
-                <p className="hidden sm:block font-display font-bold text-[10px] sm:text-sm tracking-widest whitespace-nowrap">SHIBUYA FEST</p>
+                <p className="hidden sm:block font-display font-bold text-[10px] sm:text-sm tracking-widest whitespace-nowrap">{shibuyaEvent?.title || 'SHIBUYA FEST'}</p>
               </Link>
 
               <Link href="/readathon" className="bg-surface/80 backdrop-blur-md p-2 sm:py-3 sm:px-6 rounded-full border border-border flex items-center gap-0 sm:gap-3 hover:border-purple-500/50 hover:-translate-y-1 transition-all cursor-pointer group shadow-xl">

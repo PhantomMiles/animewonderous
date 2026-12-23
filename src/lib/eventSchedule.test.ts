@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getEventLocalYear, setEventLocalYear } from './eventSchedule';
+import { getEventLocalYear, getNextEventEditionTitle, setEventLocalYear } from './eventSchedule';
 
 describe('annual event calendar dates', () => {
   it('keeps the local event date and time when moving to the next year', () => {
@@ -23,5 +23,14 @@ describe('annual event calendar dates', () => {
     const nextLeapYear = setEventLocalYear(leapDay, 2028, 'Africa/Lagos');
 
     expect(nextLeapYear.toISOString()).toBe('2028-02-29T11:30:00.000Z');
+  });
+  it('increments numbered event editions while preserving the event name', () => {
+    expect(getNextEventEditionTitle('Shibuya Fest 3.0')).toBe('Shibuya Fest 4.0');
+    expect(getNextEventEditionTitle('Shibuya Fest 4.0')).toBe('Shibuya Fest 5.0');
+    expect(getNextEventEditionTitle('Shibuya Fest 5.0')).toBe('Shibuya Fest 6.0');
+  });
+
+  it('leaves event titles without a numbered edition suffix unchanged', () => {
+    expect(getNextEventEditionTitle('CODEN (Call of Duty Enugu)')).toBe('CODEN (Call of Duty Enugu)');
   });
 });
