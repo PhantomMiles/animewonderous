@@ -38,7 +38,7 @@ function eventDateKey(value: string | Date, timeZone = 'Africa/Lagos') {
 }
 
 function formatEventDate(event: EventRecord) {
-  if (!event.startsAt) return event.date ? `${event.date} · Exact date and time to be confirmed` : 'Exact date to be confirmed';
+  if (!event.startsAt) return event.date && event.date !== 'Date to be confirmed' ? `${event.date} · Exact date and time to be confirmed` : 'Exact date to be confirmed';
   return new Intl.DateTimeFormat('en-NG', {
     timeZone: event.timeZone || 'Africa/Lagos',
     weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
