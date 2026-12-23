@@ -4,6 +4,7 @@ import { prisma } from '../../lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { auth } from '../../auth';
 import { PRODUCTS } from '../../data/mockData';
+import { MERCH_INVENTORY_2026 } from '../../data/merchInventory';
 
 async function requireSuperAdmin() {
   const session = await auth();
@@ -143,3 +144,49 @@ export async function adminDeleteProduct(productId: string) {
   revalidatePath('/shop');
 }
 
+
+
+/**
+ * Imports the supplied 2026 stock board as separate product records.
+ * Variant names are included in product names because the current Product
+ * schema has no variant column. New records remain unpublished until an
+ * exact product image is attached and reviewed in the admin product editor.
+ */
+export async function adminImport2026MerchInventory() {
+  await requireSuperAdmin();
+
+  const results = await prisma.$transaction(
+    MERCH_INVENTORY_2026.map((item) => {
+      const productName = item.variant ? `${item.name} (${item.variant})` : item.name;
+      return prisma.product.upsert({
+        where: { id: item.id },
+        create: {
+          id: item.id,
+          name: productName,
+          category: item.category,
+          price: item.price,
+          currency: '₦',
+          rating: 0,
+          images: [],
+          description: item.description,
+          stock: item.quantity,
+          tags: ['2026 Inventory', 'Image Required'],
+          isPublished: false,
+        },
+        update: {
+          name: productName,
+          category: item.category,
+          price: item.price,
+          currency: '₦',
+          description: item.description,
+          stock: item.quantity,
+          tags: ['2026 Inventory', 'Image Required'],
+        },
+      });
+    }),
+  );
+
+  revalidatePath('/admin');
+  revalidatePath('/shop');
+  return results.length;
+}
