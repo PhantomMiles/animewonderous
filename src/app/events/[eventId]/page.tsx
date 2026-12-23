@@ -1,5 +1,6 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { prisma } from '../../../lib/prisma';
+import { ensureNextAnnualEdition } from '../../../lib/annualEvents';
 import EventDetailsPage from '../../../views/EventDetailsPage';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,13 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
   });
 
   if (!event) notFound();
+
+  if (event.isAnnual && event.seriesKey) {
+    const currentEdition = await ensureNextAnnualEdition(event.seriesKey);
+    if (currentEdition && currentEdition.id !== event.id) {
+      redirect(`/events/${currentEdition.id}`);
+    }
+  }
 
   return <EventDetailsPage event={event} />;
 }

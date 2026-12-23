@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '../components/ui/Button';
@@ -79,6 +79,18 @@ export default function EventDetailsPage({ event }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [showEmailInput, setShowEmailInput] = useState(false);
+
+  useEffect(() => {
+    if (!event.isAnnual || !event.endsAt) return;
+
+    const millisecondsUntilEnd = new Date(event.endsAt).getTime() - Date.now();
+    const timeout = window.setTimeout(
+      () => router.refresh(),
+      Math.max(1_000, millisecondsUntilEnd + 1_000),
+    );
+
+    return () => window.clearTimeout(timeout);
+  }, [event.id, event.isAnnual, event.endsAt, router]);
 
   const isCoden = event.hasUniversityHubs;
   const ticketTiers = event.ticketTiers;

@@ -2,6 +2,7 @@
 // until an administrator publishes them.
 
 import { prisma } from './prisma';
+import { getCurrentEventsForDisplay } from './annualEvents';
 
 export function getProducts() {
   return prisma.product.findMany({ where: { isPublished: true }, orderBy: { createdAt: 'asc' } });
@@ -12,20 +13,18 @@ export function getProductById(id: string) {
 }
 
 export function getEvents() {
-  return prisma.event.findMany({ orderBy: { createdAt: 'asc' } });
+  return getCurrentEventsForDisplay();
 }
 
-export function getFeaturedEvents() {
-  return prisma.event.findMany({ where: { featured: true } });
+export async function getFeaturedEvents() {
+  const events = await getCurrentEventsForDisplay();
+  return events.filter((event) => event.featured);
 }
 
-export function getEventsByCategory(category: string) {
-  if (!category || category.toLowerCase() === 'all') {
-    return getEvents();
-  }
-  return prisma.event.findMany({
-    where: { category: { equals: category, mode: 'insensitive' } },
-  });
+export async function getEventsByCategory(category: string) {
+  const events = await getCurrentEventsForDisplay();
+  if (!category || category.toLowerCase() === 'all') return events;
+  return events.filter((event) => event.category.toLowerCase() === category.toLowerCase());
 }
 
 export async function getEventById(id: string) {

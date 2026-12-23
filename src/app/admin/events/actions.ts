@@ -56,6 +56,19 @@ export async function adminUpdateEventSchedule(input: {
     throw new Error('The end time must be later than the start time.');
   }
 
+  const seriesKey = event.seriesKey || event.id;
+
+  // Recurrence is a series-level setting. Turning it off must disable it for
+  // all past editions too, otherwise an older record could recreate the series.
+  if (event.seriesKey) {
+    await prisma.event.updateMany({
+      where: { seriesKey: event.seriesKey },
+      data: input.isAnnual
+        ? { isAnnual: true }
+        : { isAnnual: false, seriesKey: null },
+    });
+  }
+
   await prisma.event.update({
     where: { id: input.eventId },
     data: {
@@ -63,7 +76,7 @@ export async function adminUpdateEventSchedule(input: {
       endsAt,
       timeZone: EVENT_TIME_ZONE,
       isAnnual: Boolean(input.isAnnual),
-      seriesKey: input.isAnnual ? (event.seriesKey || event.id) : null,
+      seriesKey: input.isAnnual ? seriesKey : null,
       ...(startsAt ? { date: legacyDateLabel(startsAt) } : {}),
     },
   });
@@ -71,73 +84,4 @@ export async function adminUpdateEventSchedule(input: {
   revalidatePath('/events');
   revalidatePath(`/events/${input.eventId}`);
   revalidatePath('/admin/events');
-}
-
-export async function adminCreateNextEventEdition(input: {
-  eventId: string;
-  startDate: string;
-  startTime: string;
-  endDate: string;
-  endTime: string;
-}) {
-  await requireSuperAdmin();
-
-  const source = await prisma.event.findUnique({
-    where: { id: input.eventId },
-    include: { ticketTiers: true, universityHubs: true },
-  });
-  if (!source) throw new Error('Event not found.');
-  if (!source.isAnnual) throw new Error('Enable annual recurrence before creating another edition.');
-
-  const startsAt = parseLagosDateTime(input.startDate, input.startTime);
-  const endsAt = parseLagosDateTime(input.endDate, input.endTime);
-  if (!startsAt) throw new Error('Choose the next edition date and time.');
-  if (endsAt && endsAt <= startsAt) throw new Error('The end time must be later than the start time.');
-
-  const seriesKey = source.seriesKey || source.id;
-  const year = startsAt.getUTCFullYear();
-  const editionId = `${seriesKey}-${year}-${Date.now().toString(36)}`;
-
-  const created = await prisma.event.create({
-    data: {
-      id: editionId,
-      title: source.title,
-      date: legacyDateLabel(startsAt),
-      startsAt,
-      endsAt,
-      timeZone: EVENT_TIME_ZONE,
-      isAnnual: true,
-      seriesKey,
-      location: source.location,
-      category: source.category,
-      price: source.price,
-      image: source.image,
-      description: source.description,
-      featured: source.featured,
-      hasUniversityHubs: source.hasUniversityHubs,
-      ticketTiers: {
-        create: source.ticketTiers.map((tier) => ({
-          id: `${editionId}-${tier.id}`,
-          title: tier.title,
-          theme: tier.theme,
-          capacity: tier.capacity,
-          groupSize: tier.groupSize,
-          price: tier.price,
-          perks: tier.perks,
-          isActive: tier.isActive,
-        })),
-      },
-      universityHubs: {
-        create: source.universityHubs.map((hub) => ({
-          name: hub.name,
-          location: hub.location,
-          role: hub.role,
-        })),
-      },
-    },
-  });
-
-  revalidatePath('/events');
-  revalidatePath('/admin/events');
-  return { id: created.id };
 }

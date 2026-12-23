@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Calendar as CalendarIcon, MapPin, Search, ChevronLeft, ChevronRight, ArrowRight, Repeat2 } from 'lucide-react';
@@ -74,6 +75,26 @@ function EventCountdown({ event }: { event: EventRecord }) {
 }
 
 export default function EventsPage({ initialEvents }: Props) {
+  const router = useRouter();
+
+  useEffect(() => {
+    const now = Date.now();
+    const annualEndTimes = initialEvents
+      .filter((event) => event.isAnnual && event.endsAt)
+      .map((event) => new Date(event.endsAt as string | Date).getTime())
+      .filter((time) => Number.isFinite(time));
+
+    if (annualEndTimes.length === 0) return;
+
+    const alreadyEnded = annualEndTimes.some((time) => time <= now);
+    const nextEnd = Math.min(...annualEndTimes.filter((time) => time > now));
+    const delay = alreadyEnded ? 1_000 : Number.isFinite(nextEnd) ? nextEnd - now + 1_000 : null;
+    if (delay === null) return;
+
+    const timeout = window.setTimeout(() => router.refresh(), Math.max(1_000, delay));
+    return () => window.clearTimeout(timeout);
+  }, [initialEvents, router]);
+
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [search, setSearch] = useState('');
