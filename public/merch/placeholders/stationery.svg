@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">AnimeWonderous STATIONERY category placeholder</title>
+  <desc id="desc">Branded category artwork. Product-specific photography will be added separately.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#080b14"/><stop offset="1" stop-color="#151a2b"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#38bdf8" stop-opacity=".24"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="640" height="640" fill="url(#bg)"/>
+  <rect width="640" height="640" fill="url(#grid)"/>
+  <circle cx="320" cy="278" r="226" fill="url(#glow)"/>
+  <rect x="24" y="24" width="592" height="592" rx="30" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+  <path d="M48 118 H592" stroke="#fff" stroke-opacity=".14"/>
+  <text x="52" y="78" fill="#f8fafc" font-family="Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="3">ANIMEWONDROUS</text>
+  <text x="588" y="78" fill="#38bdf8" text-anchor="end" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2">OFFICIAL STORE</text>
+  <g><path d="M228 178 Q228 162 245 162 H388 Q404 162 404 180 V398 H245 Q228 398 228 381 Z" fill="#18243a" stroke="url(#accent)" stroke-width="12"/><path d="M265 214 H365 M265 250 H365 M265 286 H350 M265 322 H365" stroke="#f8fafc" stroke-opacity=".65" stroke-width="7" stroke-linecap="round"/><path d="M389 184 L424 219 L300 343 L267 308 Z" fill="url(#accent)" stroke="#fff" stroke-opacity=".75" stroke-width="5"/><path d="M267 308 L255 358 L300 343 Z" fill="#f8fafc"/></g>
+  <path d="M52 462 H588" stroke="#fff" stroke-opacity=".16"/>
+  <text x="52" y="514" fill="#f8fafc" font-family="Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="2">STATIONERY</text>
+  <text x="52" y="548" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4">NOTEBOOKS • PENS • DESK ESSENTIALS</text>
+  <rect x="52" y="570" width="250" height="26" rx="13" fill="#38bdf8" fill-opacity=".18" stroke="#38bdf8" stroke-opacity=".65"/>
+  <text x="177" y="588" fill="#f8fafc" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="800" letter-spacing="1.5">PRODUCT PHOTO PENDING</text>
+</svg>

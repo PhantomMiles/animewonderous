@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">AnimeWonderous COLLECTIBLES category placeholder</title>
+  <desc id="desc">Branded category artwork. Product-specific photography will be added separately.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#080b14"/><stop offset="1" stop-color="#151a2b"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22c55e"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#22c55e" stop-opacity=".24"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="640" height="640" fill="url(#bg)"/>
+  <rect width="640" height="640" fill="url(#grid)"/>
+  <circle cx="320" cy="278" r="226" fill="url(#glow)"/>
+  <rect x="24" y="24" width="592" height="592" rx="30" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+  <path d="M48 118 H592" stroke="#fff" stroke-opacity=".14"/>
+  <text x="52" y="78" fill="#f8fafc" font-family="Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="3">ANIMEWONDROUS</text>
+  <text x="588" y="78" fill="#22c55e" text-anchor="end" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2">OFFICIAL STORE</text>
+  <g><path d="M320 173 C276 173 247 207 247 249 C247 283 265 303 280 315 L271 358 L369 358 L360 315 C375 303 393 283 393 249 C393 207 364 173 320 173 Z" fill="none" stroke="url(#accent)" stroke-width="16"/><path d="M281 242 Q320 267 359 242" fill="none" stroke="#f8fafc" stroke-width="7" stroke-linecap="round"/><path d="M286 304 L354 304" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/><path d="M235 398 H405 L385 421 H255 Z" fill="url(#accent)"/></g>
+  <path d="M52 462 H588" stroke="#fff" stroke-opacity=".16"/>
+  <text x="52" y="514" fill="#f8fafc" font-family="Arial, sans-serif" font-size="34" font-weight="900" letter-spacing="2">COLLECTIBLES</text>
+  <text x="52" y="548" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4">FIGURINES • MINIATURES • DISPLAY PIECES</text>
+  <rect x="52" y="570" width="250" height="26" rx="13" fill="#22c55e" fill-opacity=".18" stroke="#22c55e" stroke-opacity=".65"/>
+  <text x="177" y="588" fill="#f8fafc" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="800" letter-spacing="1.5">PRODUCT PHOTO PENDING</text>
+</svg>

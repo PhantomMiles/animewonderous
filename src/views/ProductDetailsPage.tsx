@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { useCart } from '../lib/CartContext';
+import { getMerchPlaceholder } from '../lib/merchPlaceholders';
 
 type Props = {
   product: any;
@@ -17,6 +18,10 @@ export default function ProductDetailsPage({ product, relatedProducts }: Props) 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
+  const productImages: string[] = product.images?.length
+    ? product.images
+    : [getMerchPlaceholder(product.category)];
+  const selectedProductImage = productImages[Math.min(selectedImage, productImages.length - 1)];
 
   return (
     <>
@@ -35,10 +40,10 @@ export default function ProductDetailsPage({ product, relatedProducts }: Props) 
           {/* Images */}
           <div className="lg:col-span-7 space-y-4">
             <div className="aspect-square rounded-3xl overflow-hidden bg-surface/80 border border-border/60 shadow-2xl">
-              <img src={product.images[selectedImage]} alt={product.name} className="w-full h-full object-cover" />
+              <img src={selectedProductImage} alt={product.name} className="w-full h-full object-cover" />
             </div>
             <div className="grid grid-cols-4 gap-4">
-              {product.images.map((img: string, i: number) => (
+              {productImages.map((img: string, i: number) => (
                 <button
                   key={i}
                   onClick={() => setSelectedImage(i)}
@@ -140,7 +145,7 @@ export default function ProductDetailsPage({ product, relatedProducts }: Props) 
             {relatedProducts.filter(p => p.id !== product.id).slice(0, 4).map(p => (
               <Link href={`/shop/${p.id}`} key={p.id} className="bg-surface/80 rounded-2xl border border-border/60 overflow-hidden group hover:border-primary/50 transition-all shadow-lg">
                 <div className="aspect-square bg-background overflow-hidden">
-                  <img src={p.images[0]} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={p.name} />
+                  <img src={p.images?.[0] || getMerchPlaceholder(p.category)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt={p.name} />
                 </div>
                 <div className="p-4">
                   <h4 className="font-bold text-xs mb-1 line-clamp-1">{p.name}</h4>

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { auth } from '../../auth';
 import { PRODUCTS } from '../../data/mockData';
 import { MERCH_INVENTORY_2026 } from '../../data/merchInventory';
+import { getMerchPlaceholder } from '../../lib/merchPlaceholders';
 
 async function requireSuperAdmin() {
   const session = await auth();
@@ -155,10 +156,25 @@ export async function adminDeleteProduct(productId: string) {
 export async function adminImport2026MerchInventory() {
   await requireSuperAdmin();
 
-  const results = await prisma.$transaction(
-    MERCH_INVENTORY_2026.map((item) => {
+  const results = await prisma.$transaction(async (tx) => {
+    const imported = [];
+
+    for (const item of MERCH_INVENTORY_2026) {
       const productName = item.variant ? `${item.name} (${item.variant})` : item.name;
-      return prisma.product.upsert({
+      const existing = await tx.product.findUnique({ where: { id: item.id } });
+      const existingImages = existing?.images ?? [];
+      const hasVerifiedProductPhoto = existingImages.some(
+        (image) => !image.startsWith('/merch/placeholders/'),
+      );
+      const images = hasVerifiedProductPhoto
+        ? existingImages
+        : [getMerchPlaceholder(item.category)];
+      const tags = Array.from(new Set([
+        ...(existing?.tags ?? []),
+        '2026 Inventory',
+      ])).filter((tag) => tag !== 'Image Required');
+
+      const product = await tx.product.upsert({
         where: { id: item.id },
         create: {
           id: item.id,
@@ -167,24 +183,30 @@ export async function adminImport2026MerchInventory() {
           price: item.price,
           currency: '₦',
           rating: 0,
-          images: [],
+          images,
           description: item.description,
           stock: item.quantity,
-          tags: ['2026 Inventory', 'Image Required'],
-          isPublished: false,
+          tags: ['2026 Inventory'],
+          isPublished: true,
         },
         update: {
           name: productName,
           category: item.category,
           price: item.price,
           currency: '₦',
+          images,
           description: item.description,
           stock: item.quantity,
-          tags: ['2026 Inventory', 'Image Required'],
+          tags,
+          isPublished: true,
         },
       });
-    }),
-  );
+
+      imported.push(product);
+    }
+
+    return imported;
+  });
 
   revalidatePath('/admin');
   revalidatePath('/shop');

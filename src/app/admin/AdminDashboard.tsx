@@ -121,7 +121,7 @@ function ProductModal({
                   </div>
                 ))}
               </div>
-              <CldUploadWidget uploadPreset="animewonderous_preset" onSuccess={(r: any) => setUploadedImages(imgs => [...imgs, r.info.secure_url])}>
+              <CldUploadWidget uploadPreset="animewonderous_preset" onSuccess={(r: any) => setUploadedImages(imgs => [...imgs.filter(image => !image.startsWith('/merch/placeholders/')), r.info.secure_url])}>
                 {({ open }) => (
                   <button type="button" onClick={() => open()} className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-medium transition-colors">
                     <ImageIcon className="h-4 w-4" /> Upload Image
@@ -196,7 +196,7 @@ export default function AdminDashboard({ data }: Props) {
   function handleImport2026Inventory() {
     startTransition(async () => {
       const count = await adminImport2026MerchInventory();
-      setDraftImportMessage(`${count} merchandise inventory records imported with the supplied prices and quantities. Add and verify each product image before publishing.`);
+      setDraftImportMessage(`${count} merchandise inventory records synced and published with branded category artwork where product photos are unavailable.`);
       router.refresh();
     });
   }
@@ -408,7 +408,7 @@ export default function AdminDashboard({ data }: Props) {
                   <h2 className="text-2xl font-display uppercase tracking-widest">Products</h2>
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" disabled={isPending} onClick={handleImport2026Inventory}>
-                      Import 2026 Inventory Prices
+                      Sync & Publish 2026 Inventory
                     </Button>
                     <Button size="sm" variant="outline" disabled={isPending} onClick={handleImportDraftMerch}>
                       Import Proposed Merch Drafts
@@ -419,7 +419,7 @@ export default function AdminDashboard({ data }: Props) {
                   </div>
                 </div>
                 <p className="text-sm text-text-secondary">
-                  The 2026 inventory import applies the supplied selling prices and quantities. Imported listings remain hidden until you attach and verify the correct product image, then publish them.
+                  The 2026 inventory sync applies the supplied prices and quantities and publishes all 43 items with branded category artwork wherever product-specific photos are unavailable. Replace placeholders with verified product photos when ready.
                 </p>
                 {draftImportMessage && <p className="text-sm text-emerald-400">{draftImportMessage}</p>}
                 <div className="bg-surface border border-border rounded-2xl overflow-hidden">
@@ -453,7 +453,9 @@ export default function AdminDashboard({ data }: Props) {
                             </td>
                             <td className="p-4">
                               <Badge className={p.isPublished ? 'bg-green-500/10 text-green-400' : 'bg-amber-500/10 text-amber-400'}>
-                                {p.isPublished ? 'Published' : 'Draft · estimated price'}
+                                {p.isPublished
+                                  ? (p.images?.some((image: string) => image.startsWith('/merch/placeholders/')) ? 'Published · category artwork' : 'Published')
+                                  : 'Draft · unpublished'}
                               </Badge>
                             </td>
                             <td className="p-4">
