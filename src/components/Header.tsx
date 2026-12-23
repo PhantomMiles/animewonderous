@@ -30,6 +30,7 @@ export function Header() {
     { name: 'Home', href: '/' },
     { name: 'Shop', href: '/shop' },
     { name: 'Events', href: '/events' },
+    { name: 'Readathon', href: '/readathon' },
     { name: 'Community', href: '/community' },
     { name: 'Forum', href: '/forum' },
   ];
