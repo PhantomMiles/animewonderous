@@ -145,11 +145,10 @@ export async function getCurrentEventsForDisplay() {
   const latestEditions = await Promise.all(
     seriesKeys.map((seriesKey) => ensureNextAnnualEdition(seriesKey)),
   );
-  const latestBySeries = new Map(
-    latestEditions
-      .filter((event): event is NonNullable<typeof event> => Boolean(event))
-      .map((event) => [event.seriesKey, event.id]),
-  );
+  const latestBySeries = new Map<string, string>();
+  for (const event of latestEditions) {
+    if (event?.seriesKey) latestBySeries.set(event.seriesKey, event.id);
+  }
 
   const refreshedEvents = await prisma.event.findMany({
     orderBy: { createdAt: 'asc' },
