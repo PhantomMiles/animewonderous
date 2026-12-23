@@ -42,13 +42,34 @@ async function main() {
   console.log(`Seeded ${PRODUCTS.length} products`);
 
   for (const e of EVENTS) {
+    const scheduleDefaults = e.id === 'shibuya-fest-3'
+      ? {
+          startsAt: new Date('2026-12-13T11:00:00.000Z'),
+          endsAt: new Date('2026-12-13T17:00:00.000Z'),
+          timeZone: 'Africa/Lagos',
+          isAnnual: true,
+          seriesKey: 'shibuya-fest',
+        }
+      : e.id === 'coden-2027'
+        ? {
+            timeZone: 'Africa/Lagos',
+            isAnnual: true,
+            seriesKey: 'coden',
+          }
+        : {};
+
     await prisma.event.upsert({
       where: { id: e.id },
-      update: e.id === 'shibuya-fest-3' ? { date: e.date, price: e.price } : {},
+      update: e.id === 'shibuya-fest-3'
+        ? { date: e.date, price: e.price, ...scheduleDefaults }
+        : e.id === 'coden-2027'
+          ? scheduleDefaults
+          : {},
       create: {
         id: e.id,
         title: e.title,
         date: e.date,
+        ...scheduleDefaults,
         location: e.location,
         category: e.category,
         price: e.price,

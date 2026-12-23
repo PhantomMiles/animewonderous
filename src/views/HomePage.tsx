@@ -5,7 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { Star, ArrowRight, Play, Heart, Calendar, MapPin, MessageSquare, ChevronRight, ShoppingCart } from 'lucide-react';
+import { Star, ArrowRight, Play, Heart, Calendar, MapPin, MessageSquare, ChevronRight, ShoppingCart, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 
 type Props = {
@@ -16,6 +16,12 @@ type Props = {
 
 export default function HomePage({ products, events, forumPosts }: Props) {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const codenEvent = events.find((event) => event.id === 'coden-2027');
+  const codenScheduleLabel = codenEvent?.startsAt
+    ? new Intl.DateTimeFormat('en-NG', {
+        month: 'short', day: 'numeric', year: 'numeric', timeZone: codenEvent.timeZone || 'Africa/Lagos',
+      }).format(new Date(codenEvent.startsAt))
+    : codenEvent?.date || 'Date to be confirmed';
 
   return (
     <>
@@ -71,7 +77,7 @@ export default function HomePage({ products, events, forumPosts }: Props) {
                 </div>
                 <div className="hidden sm:flex items-center gap-2 sm:gap-3">
                   <p className="font-display font-bold text-[10px] sm:text-sm tracking-widest">CODEN</p>
-                  <span className="bg-green-500 text-black text-[8px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-full whitespace-nowrap">24D 10H</span>
+                  <span className="bg-green-500 text-black text-[8px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 rounded-full whitespace-nowrap">{codenScheduleLabel}</span>
                 </div>
               </Link>
 
@@ -80,6 +86,13 @@ export default function HomePage({ products, events, forumPosts }: Props) {
                   <Calendar className="h-5 w-5 sm:h-4 sm:w-4" />
                 </div>
                 <p className="hidden sm:block font-display font-bold text-[10px] sm:text-sm tracking-widest whitespace-nowrap">SHIBUYA FEST</p>
+              </Link>
+
+              <Link href="/readathon" className="bg-surface/80 backdrop-blur-md p-2 sm:py-3 sm:px-6 rounded-full border border-border flex items-center gap-0 sm:gap-3 hover:border-purple-500/50 hover:-translate-y-1 transition-all cursor-pointer group shadow-xl">
+                <div className="h-10 w-10 sm:h-8 sm:w-8 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+                  <BookOpen className="h-5 w-5 sm:h-4 sm:w-4" />
+                </div>
+                <p className="hidden sm:block font-display font-bold text-[10px] sm:text-sm tracking-widest whitespace-nowrap">READATHON</p>
               </Link>
             </div>
           </div>

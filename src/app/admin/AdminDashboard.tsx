@@ -15,6 +15,7 @@ import {
   adminDeleteProduct,
   adminSetProductPublished,
   adminImportDraftMerch,
+  adminImport2026MerchInventory,
 } from './actions';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -192,6 +193,14 @@ export default function AdminDashboard({ data }: Props) {
     });
   }
 
+  function handleImport2026Inventory() {
+    startTransition(async () => {
+      const count = await adminImport2026MerchInventory();
+      setDraftImportMessage(`${count} merchandise inventory records imported with the supplied prices and quantities. Add and verify each product image before publishing.`);
+      router.refresh();
+    });
+  }
+
   function handleDeliveryStatus(orderId: string, status: string) {
     startTransition(async () => {
       await adminUpdateDeliveryStatus(orderId, status);
@@ -215,6 +224,9 @@ export default function AdminDashboard({ data }: Props) {
               <nav className="space-y-1">
                 <Link href="/admin/tickets/scan" className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-text-secondary transition-all hover:bg-surface-elevated hover:text-foreground">
                   <QrCode className="h-4 w-4 shrink-0" /> Ticket check-in
+                </Link>
+                <Link href="/admin/events" className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-text-secondary transition-all hover:bg-surface-elevated hover:text-foreground">
+                  <Activity className="h-4 w-4 shrink-0" /> Event scheduling
                 </Link>
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -394,7 +406,10 @@ export default function AdminDashboard({ data }: Props) {
               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
                 <div className="flex items-center justify-between">
                   <h2 className="text-2xl font-display uppercase tracking-widest">Products</h2>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" disabled={isPending} onClick={handleImport2026Inventory}>
+                      Import 2026 Inventory Prices
+                    </Button>
                     <Button size="sm" variant="outline" disabled={isPending} onClick={handleImportDraftMerch}>
                       Import Proposed Merch Drafts
                     </Button>
@@ -404,7 +419,7 @@ export default function AdminDashboard({ data }: Props) {
                   </div>
                 </div>
                 <p className="text-sm text-text-secondary">
-                  Proposed merch prices are estimates. Drafts are hidden from shoppers until you add a product photo, confirm available stock, and publish them.
+                  The 2026 inventory import applies the supplied selling prices and quantities. Imported listings remain hidden until you attach and verify the correct product image, then publish them.
                 </p>
                 {draftImportMessage && <p className="text-sm text-emerald-400">{draftImportMessage}</p>}
                 <div className="bg-surface border border-border rounded-2xl overflow-hidden">

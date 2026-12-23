@@ -94,6 +94,11 @@ model Event {
   id                String               @id
   title             String
   date              String
+  startsAt          DateTime?
+  endsAt            DateTime?
+  timeZone          String   @default("Africa/Lagos")
+  isAnnual          Boolean  @default(false)
+  seriesKey         String?
   location          String
   category          String
   price             Int

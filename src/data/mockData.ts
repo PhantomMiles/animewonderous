@@ -475,7 +475,7 @@ export const EVENTS: EventItem[] = [
   {
     id: 'shibuya-fest-3',
     title: 'Shibuya Fest 3.0',
-    date: 'December 12, 2026',
+    date: 'December 13, 2026',
     location: 'Enugu, Nigeria',
     category: 'Anime & Cosplay',
     price: 2000,
