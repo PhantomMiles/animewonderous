@@ -212,3 +212,75 @@ export async function adminImport2026MerchInventory() {
   revalidatePath('/shop');
   return results.length;
 }
+
+
+/**
+ * Add missing products from the full mock catalogue and 2026 stock board.
+ * Existing records only receive refreshed customer-facing descriptions;
+ * prices, stock, images, tags and publication settings remain admin-controlled.
+ */
+export async function adminReconcileProductCatalogue() {
+  await requireSuperAdmin();
+
+  const allIds = [...new Set([
+    ...PRODUCTS.map((product) => product.id),
+    ...MERCH_INVENTORY_2026.map((item) => item.id),
+  ])];
+
+  const result = await prisma.$transaction(async (tx) => {
+    const existing = await tx.product.findMany({
+      where: { id: { in: allIds } },
+      select: { id: true },
+    });
+    const existingIds = new Set(existing.map((product) => product.id));
+
+    await Promise.all([
+      ...PRODUCTS.map((product) => tx.product.upsert({
+        where: { id: product.id },
+        update: { description: product.description },
+        create: {
+          id: product.id,
+          name: product.name,
+          category: product.category,
+          price: product.price,
+          currency: product.currency,
+          rating: product.rating,
+          images: product.images,
+          description: product.description,
+          stock: product.stock,
+          tags: product.tags ?? [],
+          isPublished: product.isPublished ?? true,
+        },
+      })),
+      ...MERCH_INVENTORY_2026.map((item) => {
+        const productName = item.variant ? `${item.name} (${item.variant})` : item.name;
+        return tx.product.upsert({
+          where: { id: item.id },
+          update: { description: item.description },
+          create: {
+            id: item.id,
+            name: productName,
+            category: item.category,
+            price: item.price,
+            currency: '₦',
+            rating: 0,
+            images: [getMerchPlaceholder(item.category)],
+            description: item.description,
+            stock: item.quantity,
+            tags: ['2026 Inventory'],
+            isPublished: true,
+          },
+        });
+      }),
+    ]);
+
+    return {
+      added: allIds.length - existingIds.size,
+      descriptionsRefreshed: allIds.length,
+    };
+  });
+
+  revalidatePath('/admin');
+  revalidatePath('/shop');
+  return result;
+}
