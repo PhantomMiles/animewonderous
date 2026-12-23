@@ -56,6 +56,19 @@ export async function adminUpdateEventSchedule(input: {
     throw new Error('The end time must be later than the start time.');
   }
 
+  const seriesKey = event.seriesKey || event.id;
+
+  // Recurrence is a series-level setting. Turning it off must disable it for
+  // all past editions too, otherwise an older record could recreate the series.
+  if (event.seriesKey) {
+    await prisma.event.updateMany({
+      where: { seriesKey: event.seriesKey },
+      data: input.isAnnual
+        ? { isAnnual: true }
+        : { isAnnual: false, seriesKey: null },
+    });
+  }
+
   await prisma.event.update({
     where: { id: input.eventId },
     data: {
@@ -63,7 +76,7 @@ export async function adminUpdateEventSchedule(input: {
       endsAt,
       timeZone: EVENT_TIME_ZONE,
       isAnnual: Boolean(input.isAnnual),
-      seriesKey: input.isAnnual ? (event.seriesKey || event.id) : null,
+      seriesKey: input.isAnnual ? seriesKey : null,
       ...(startsAt ? { date: legacyDateLabel(startsAt) } : {}),
     },
   });
