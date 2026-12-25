@@ -166,9 +166,12 @@ export async function adminImport2026MerchInventory() {
       const hasVerifiedProductPhoto = existingImages.some(
         (image) => !image.startsWith('/merch/placeholders/'),
       );
+      const fallbackImages = item.images?.length
+        ? item.images
+        : [getMerchPlaceholder(item.category)];
       const images = hasVerifiedProductPhoto
         ? existingImages
-        : [getMerchPlaceholder(item.category)];
+        : fallbackImages;
       const tags = Array.from(new Set([
         ...(existing?.tags ?? []),
         '2026 Inventory',
