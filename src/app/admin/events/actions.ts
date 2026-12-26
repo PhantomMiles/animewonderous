@@ -1,20 +1,10 @@
 'use server';
 
-import { auth } from '../../../auth';
 import { prisma } from '../../../lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { requireSuperAdmin } from '../../../lib/superadmin';
 
 const EVENT_TIME_ZONE = 'Africa/Lagos';
-
-async function requireSuperAdmin() {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error('Not authenticated');
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { role: true },
-  });
-  if (user?.role !== 'SUPERADMIN') throw new Error('Unauthorized');
-}
 
 function parseLagosDateTime(date: string, time: string): Date | null {
   if (!date && !time) return null;

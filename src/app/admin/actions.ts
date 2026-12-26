@@ -2,18 +2,10 @@
 
 import { prisma } from '../../lib/prisma';
 import { revalidatePath } from 'next/cache';
-import { auth } from '../../auth';
+import { requireSuperAdmin } from '../../lib/superadmin';
 import { PRODUCTS } from '../../data/mockData';
 import { MERCH_INVENTORY_2026 } from '../../data/merchInventory';
 import { getMerchPlaceholder } from '../../lib/merchPlaceholders';
-
-async function requireSuperAdmin() {
-  const session = await auth();
-  if (!session?.user?.id) throw new Error('Not authenticated');
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { role: true } });
-  if (!user || user.role !== 'SUPERADMIN') throw new Error('Unauthorized');
-  return session.user.id;
-}
 
 // ─── Users ────────────────────────────────────────────────────────────────────
 

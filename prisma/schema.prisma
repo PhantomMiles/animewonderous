@@ -20,6 +20,7 @@ model User {
   banner        String?
   password      String?
   role          UserRole  @default(USER)
+  authVersion   Int       @default(0)
   accounts      Account[]
   sessions      Session[]
 

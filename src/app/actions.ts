@@ -5,6 +5,9 @@ import { revalidatePath } from 'next/cache';
 
 import bcrypt from 'bcryptjs';
 import { auth } from '../auth';
+import { normalizeEmail } from '../lib/superadmin-config';
+import { isSuperAdminUserId } from '../lib/superadmin';
+import { sanitizeProfileUpdate } from '../lib/profile-input';
 
 export async function createCommunity(formData: FormData) {
   const session = await auth();
@@ -127,8 +130,8 @@ async function canManageForumPost(
 ) {
   if (post.authorId === userId) return true;
 
-  const [user, membership] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { role: true } }),
+  const [isGlobalSuperAdmin, membership] = await Promise.all([
+    isSuperAdminUserId(userId),
     post.communityId
       ? prisma.communityMember.findUnique({
           where: { userId_communityId: { userId, communityId: post.communityId } },
@@ -137,7 +140,7 @@ async function canManageForumPost(
       : Promise.resolve(null),
   ]);
 
-  return user?.role === 'SUPERADMIN' || membership?.role === 'ADMIN' || membership?.role === 'MODERATOR';
+  return isGlobalSuperAdmin || membership?.role === 'ADMIN' || membership?.role === 'MODERATOR';
 }
 
 export async function deleteForumPost(postId: string) {
@@ -200,16 +203,29 @@ export async function changeMemberRole(communityId: string, userId: string, newR
 export async function signUpUser(formData: FormData) {
   const username = formData.get('username') as string;
   const password = formData.get('password') as string;
-  const email = formData.get('email') as string | null;
+  const submittedEmail = formData.get('email') as string | null;
   const avatar = formData.get('avatar') as string | null;
+  const emailInput = submittedEmail?.trim() ?? '';
+  const email = emailInput ? normalizeEmail(emailInput) : null;
 
   if (!username || !password) {
     throw new Error('Username and password are required');
+  }
+  if (emailInput && !email) {
+    throw new Error('Enter a valid email address');
   }
 
   const existing = await prisma.user.findUnique({ where: { username } });
   if (existing) {
     throw new Error('Username already exists');
+  }
+
+  if (email) {
+    const existingEmail = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (existingEmail) throw new Error('Email already exists');
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
@@ -218,7 +234,7 @@ export async function signUpUser(formData: FormData) {
     data: {
       username,
       password: hashedPassword,
-      email: email || null,
+      email,
       image: avatar || '/images/avatars/default.webp',
       name: username,
     }
@@ -376,9 +392,14 @@ export async function updateUserProfile(data: { image?: string; banner?: string;
   const session = await auth();
   if (!session?.user?.id) throw new Error('Not authenticated');
 
+  // Server Action inputs are untrusted at runtime. Never pass the caller's
+  // object directly to Prisma because extra forged keys could include role,
+  // emailVerified, password, banned or authVersion.
+  const safeData = sanitizeProfileUpdate(data);
+
   await prisma.user.update({
     where: { id: session.user.id },
-    data
+    data: safeData,
   });
 
   revalidatePath('/account');

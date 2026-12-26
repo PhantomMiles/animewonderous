@@ -1,19 +1,16 @@
 import { redirect } from 'next/navigation';
-import { auth } from '../../../auth';
 import { prisma } from '../../../lib/prisma';
+import { requireSuperAdmin } from '../../../lib/superadmin';
 import EventScheduleManager from './EventScheduleManager';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminEventsPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect('/?auth=signin');
-
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { role: true },
-  });
-  if (user?.role !== 'SUPERADMIN') redirect('/');
+  try {
+    await requireSuperAdmin();
+  } catch {
+    redirect('/?auth=signin');
+  }
 
   const events = await prisma.event.findMany({
     orderBy: [{ startsAt: 'asc' }, { createdAt: 'desc' }],

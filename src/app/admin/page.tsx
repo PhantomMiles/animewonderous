@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '../../auth';
 import { prisma } from '../../lib/prisma';
 import AdminDashboard from './AdminDashboard';
+import { isSuperAdminUserId } from '../../lib/superadmin';
 
 export default async function AdminPage() {
   const session = await auth();
@@ -10,17 +11,23 @@ export default async function AdminPage() {
     redirect('/?auth=signin');
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { role: true }
-  });
-
-  if (!user || user.role !== 'SUPERADMIN') {
+  if (!(await isSuperAdminUserId(session.user.id))) {
     redirect('/');
   }
 
   const [users, orders, products, communities, paidOrdersTotal] = await Promise.all([
-    prisma.user.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.user.findMany({
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        image: true,
+        role: true,
+        banned: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
     prisma.order.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.product.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.community.findMany({
