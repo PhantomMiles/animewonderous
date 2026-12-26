@@ -1,14 +1,24 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import { isSuperAdminUserId } from '@/lib/superadmin';
 
 export const dynamic = 'force-dynamic';
 
 async function isSuperAdmin() {
   const session = await auth();
   if (!session?.user?.id) return false;
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { role: true } });
-  return user?.role === 'SUPERADMIN';
+  return isSuperAdminUserId(session.user.id);
+}
+
+function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
 }
 
 function getTicketCode(input: unknown, requestUrl: string): string | null {
@@ -40,6 +50,9 @@ function getTicketCode(input: unknown, requestUrl: string): string | null {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: 'Cross-origin request denied.' }, { status: 403 });
+  }
   if (!(await isSuperAdmin())) return NextResponse.json({ error: 'Not authorized' }, { status: 401 });
 
   let body: unknown;
