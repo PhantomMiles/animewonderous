@@ -6,6 +6,7 @@ export type MerchInventoryItem = {
   quantity: number;
   price: number;
   description: string;
+  images?: string[];
 };
 
 const ANIWE_IMAGES = {
