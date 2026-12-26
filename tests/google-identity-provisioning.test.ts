@@ -89,9 +89,9 @@ describe('Google identity provisioning', () => {
         email: googleProfile.email,
         emailVerified: expect.any(Date),
         role: 'SUPERADMIN',
-        password: undefined,
       }),
     });
+    expect(txMock.user.create.mock.calls[0][0].data).not.toHaveProperty('password');
     expect(txMock.account.create).toHaveBeenCalledWith({
       data: {
         userId: 'user-1',
